@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>امتحان تفاعلي – المواطنة الرقمية</title>
+
+  <!-- ① Flasha system stylesheet — FIRST -->
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/Flasha-0/flasha-design-system@main/flasha-styles.css">
+
+  <!-- ② Project styles — AFTER -->
+  <style>
+    /* ── Flasha token overrides ── */
+    :root {
+      --fl-accent-a: #a855f7;
+      --fl-accent-b: #ec4899;
+      --fl-accent-c: #06b6d4;
+      --fl-bg:       #05050f;
+    }
+
+    /* ── Exam app variables ── */
+    :root {
+      --bg: #0d0d1a;
+      --surface: rgba(255,255,255,0.05);
+      --surface2: rgba(255,255,255,0.08);
+      --border: rgba(255,255,255,0.10);
+      --text: #f0eeff;
+      --text-secondary: rgba(240,238,255,0.55);
+      --accent: #a855f7;
+      --accent-b: #ec4899;
+      --accent-light: rgba(168,85,247,0.15);
+      --green: #4ade80;
+      --green-bg: rgba(74,222,128,0.12);
+      --red: #f87171;
+      --red-bg: rgba(248,113,113,0.12);
+      --yellow: #fbbf24;
+      --yellow-bg: rgba(251,191,36,0.12);
+      --timer-warn: #f87171;
+      --radius: 14px;
+      --shadow: 0 4px 24px rgba(168,85,247,0.10);
+    }
+
+    /* Light mode toggle */
+    body.light-mode {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface2: #eef1f8;
+      --border: #d0d8e8;
+      --text: #1a1e2e;
+      --text-secondary: #5a6380;
+      --accent: #7c3aed;
+      --accent-b: #db2777;
+      --accent-light: #ede9fe;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --yellow: #d97706;
+      --yellow-bg: #fef3c7;
+      --shadow: 0 2px 12px rgba(124,58,237,0.10);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background .3s, color .3s;
+      min-height: 100vh;
+    }
+
+    /* ── Grain noise overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: .35;
+    }
+    body.light-mode::before { opacity: .08; }
+
+    /* ── Background orbs ── */
+    .site-bg-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .site-bg-orb--a {
+      width: 500px; height: 500px;
+      top: -150px; left: -150px;
+      background: radial-gradient(circle, rgba(168,85,247,0.18) 0%, transparent 70%);
+    }
+    .site-bg-orb--b {
+      width: 400px; height: 400px;
+      bottom: -100px; right: -100px;
+      background: radial-gradient(circle, rgba(236,72,153,0.14) 0%, transparent 70%);
+    }
+    .site-bg-orb--c {
+      width: 300px; height: 300px;
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      background: radial-gradient(circle, rgba(6,182,212,0.08) 0%, transparent 70%);
+    }
+    body.light-mode .site-bg-orb { opacity: 0; }
+
+    /* ── HEADER ── */
+    #app-header {
+      background: rgba(13,13,26,0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 8000;
+      transition: background .3s, border-color .3s;
+    }
+    body.light-mode #app-header {
+      background: rgba(244,246,251,0.92);
+    }
+
+    #app-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    #app-course-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent-b));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -.01em;
+    }
+
+    #app-header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    #app-timer-display {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--accent);
+      min-width: 70px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .02em;
+      transition: color .3s;
+    }
+    #app-timer-display.warn { color: var(--timer-warn); animation: site-pulse .8s infinite; }
+
+    @keyframes site-pulse { 0%,100%{opacity:1} 50%{opacity:.55} }
+
+    .site-btn {
+      padding: 8px 18px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-size: .88rem;
+      font-weight: 700;
+      transition: opacity .15s, transform .1s, box-shadow .2s;
+      letter-spacing: .01em;
+    }
+    .site-btn:active { transform: scale(.96); }
+    .site-btn:hover  { opacity: .9; }
+
+    .site-btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-b));
+      color: #fff;
+      box-shadow: 0 2px 12px rgba(168,85,247,0.35);
+    }
+    .site-btn-primary:hover { box-shadow: 0 4px 20px rgba(168,85,247,0.55); }
+
+    .site-btn-outline {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      backdrop-filter: blur(8px);
+    }
+    .site-btn-outline:hover { background: var(--surface2); border-color: var(--accent); }
+
+    .site-btn-danger {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(239,68,68,0.3);
+    }
+    .site-btn-success {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(34,197,94,0.3);
+    }
+
+    /* timer setup row */
+    #app-timer-setup {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    #app-timer-setup label { font-size: .85rem; color: var(--text-secondary); }
+
+    #app-timer-input {
+      width: 72px;
+      padding: 6px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface2);
+      color: var(--text);
+      font-size: .95rem;
+      text-align: center;
+      transition: border-color .2s;
+    }
+    #app-timer-input:focus { outline: none; border-color: var(--accent); }
+
+    #app-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    #app-filter-bar label { font-size: .85rem; color: var(--text-secondary); }
+
+    #app-section-select {
+      padding: 6px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface2);
+      color: var(--text);
+      font-size: .9rem;
+      cursor: pointer;
+      transition: border-color .2s;
+    }
+    #app-section-select:focus { outline: none; border-color: var(--accent); }
+
+    /* ── SCORE BAR ── */
+    #app-score-bar {
+      display: none;
+      background: rgba(168,85,247,0.07);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 7999;
+    }
+    #app-score-bar.visible { display: flex; }
+
+    .site-score-chip {
+      padding: 5px 16px;
+      border-radius: 20px;
+      font-size: .88rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .chip-correct { background: var(--green-bg); color: var(--green); border-color: rgba(74,222,128,0.25); }
+    .chip-wrong   { background: var(--red-bg);   color: var(--red);   border-color: rgba(248,113,113,0.25); }
+    .chip-pct     { background: var(--accent-light); color: var(--accent); border-color: rgba(168,85,247,0.25); }
+    .chip-skipped { background: var(--surface2); color: var(--text-secondary); border-color: var(--border); }
+
+    /* ── MAIN ── */
+    #app-main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 24px 16px 80px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .site-section-label {
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .10em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 32px 0 12px;
+      padding-right: 10px;
+      border-right: 3px solid var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ── QUESTION CARD ── */
+    .site-q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      transition: border-color .25s, transform .2s, box-shadow .2s;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .site-q-card:hover { transform: translateY(-1px); box-shadow: 0 6px 28px rgba(168,85,247,0.13); }
+    .site-q-card.answered-correct { border-color: var(--green); box-shadow: 0 0 0 1px rgba(74,222,128,0.2); }
+    .site-q-card.answered-wrong   { border-color: var(--red);   box-shadow: 0 0 0 1px rgba(248,113,113,0.2); }
+
+    .site-q-num {
+      font-size: .75rem;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      font-weight: 700;
+      letter-spacing: .04em;
+    }
+
+    .site-q-text {
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.65;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+
+    /* options */
+    .site-options-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .site-opt-btn {
+      display: block;
+      width: 100%;
+      text-align: right;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      cursor: pointer;
+      font-size: .92rem;
+      line-height: 1.55;
+      transition: border-color .15s, background .15s, transform .1s;
+      position: relative;
+      overflow: hidden;
+    }
+    .site-opt-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--accent), var(--accent-b));
+      opacity: 0;
+      transition: opacity .2s;
+    }
+    .site-opt-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      transform: translateX(-2px);
+    }
+    .site-opt-btn:hover:not(:disabled)::before { opacity: .07; }
+    .site-opt-btn:disabled { cursor: default; transform: none; }
+    .site-opt-btn.correct {
+      background: var(--green-bg) !important;
+      border-color: var(--green) !important;
+      color: var(--green) !important;
+      font-weight: 700;
+    }
+    .site-opt-btn.wrong {
+      background: var(--red-bg) !important;
+      border-color: var(--red) !important;
+      color: var(--red) !important;
+      font-weight: 700;
+    }
+
+    /* explanation */
+    .site-explanation {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: var(--accent-light);
+      color: var(--text);
+      font-size: .87rem;
+      line-height: 1.75;
+      border-right: 3px solid var(--accent);
+    }
+    .site-explanation.visible { display: block; }
+    .site-explanation strong { color: var(--accent); }
+
+    /* essay */
+    .site-essay-answer {
+      margin-top: 10px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: var(--surface2);
+      font-size: .9rem;
+      line-height: 1.85;
+      border-right: 3px solid var(--accent);
+      display: none;
+      color: var(--text);
+    }
+    .site-essay-answer.visible { display: block; }
+
+    .site-essay-toggle {
+      margin-top: 10px;
+      font-size: .85rem;
+      cursor: pointer;
+      color: var(--accent);
+      font-weight: 700;
+      background: none;
+      border: none;
+      padding: 0;
+      transition: opacity .15s;
+    }
+    .site-essay-toggle:hover { opacity: .75; text-decoration: underline; }
+
+    /* empty state */
+    #app-empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-secondary);
+      display: none;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      #app-header { padding: 10px 14px; }
+      #app-main { padding: 14px 10px 60px; }
+      .site-q-card { padding: 14px 13px; }
+      #app-course-title { font-size: 1rem; }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- ════ FLASHA DESIGN SYSTEM v4.1 — BEGIN ════ -->
+<!-- A: Intro / Loading Screen -->
+<div id="fl-intro" role="status" aria-label="Flasha — Loading" aria-live="polite">
+  <div class="fl-intro-grid" aria-hidden="true"></div>
+  <div class="fl-intro-orb fl-intro-orb--a" aria-hidden="true"></div>
+  <div class="fl-intro-orb fl-intro-orb--b" aria-hidden="true"></div>
+  <div class="fl-intro-orb fl-intro-orb--c" aria-hidden="true"></div>
+  <div class="fl-intro-noise" aria-hidden="true"></div>
+  <div class="fl-intro-stage">
+    <div class="fl-intro-ring-wrap" aria-hidden="true">
+      <svg class="fl-intro-ring-svg" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="fl-grad-ring" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%"   stop-color="var(--fl-accent-a)"/>
+            <stop offset="50%"  stop-color="var(--fl-accent-b)"/>
+            <stop offset="100%" stop-color="var(--fl-accent-c)"/>
+          </linearGradient>
+        </defs>
+        <circle class="fl-ring-track" cx="70" cy="70" r="62" stroke-width="1"/>
+        <circle class="fl-ring-arc"   cx="70" cy="70" r="62" stroke-width="1.5"
+                stroke-linecap="round" stroke="url(#fl-grad-ring)"/>
+      </svg>
+      <span class="fl-pulse-ring fl-pulse-ring--1"></span>
+      <span class="fl-pulse-ring fl-pulse-ring--2"></span>
+      <div class="fl-intro-emblem">
+        <span class="fl-intro-emoji" role="img" aria-label="Flasha flower card">🎴</span>
+      </div>
+    </div>
+    <div class="fl-intro-wordmark" aria-label="FLASHA" aria-hidden="true">
+      <span class="fl-wm-letter" style="--d:0">F</span>
+      <span class="fl-wm-letter" style="--d:1">L</span>
+      <span class="fl-wm-letter" style="--d:2">A</span>
+      <span class="fl-wm-letter" style="--d:3">S</span>
+      <span class="fl-wm-letter" style="--d:4">H</span>
+      <span class="fl-wm-letter" style="--d:5">A</span>
+    </div>
+    <p class="fl-intro-byline" aria-hidden="true">
+      A Bespoke Creation of&nbsp;<em>Flasha</em>
+    </p>
+    <div class="fl-intro-bar"
+         role="progressbar"
+         aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+         aria-label="Loading">
+      <span class="fl-intro-bar-fill" aria-hidden="true"></span>
+      <span class="fl-intro-bar-dot"  aria-hidden="true"></span>
+    </div>
+    <span class="fl-corner fl-corner--tl" aria-hidden="true"></span>
+    <span class="fl-corner fl-corner--tr" aria-hidden="true"></span>
+    <span class="fl-corner fl-corner--bl" aria-hidden="true"></span>
+    <span class="fl-corner fl-corner--br" aria-hidden="true"></span>
+  </div>
+  <div class="fl-intro-badge" aria-hidden="true">
+    <span class="fl-badge-dot"></span>
+    <span class="fl-badge-text">Design Signature System · v4.1</span>
+    <span class="fl-badge-dot"></span>
+  </div>
+</div>
+
+<!-- B: FAB + Social Menu -->
+<div id="fl-fab-root" role="navigation" aria-label="Flasha — Social Links">
+  <div id="fl-fab-menu" role="menu" aria-hidden="true" aria-label="Connect with Flasha">
+    <div class="fl-panel-bar" aria-hidden="true"></div>
+    <div class="fl-panel-head">
+      <div class="fl-panel-head-left">
+        <span class="fl-panel-emoji" role="img" aria-label="Flasha">🎴</span>
+        <div class="fl-panel-brand">
+          <span class="fl-panel-name">Flasha</span>
+          <span class="fl-panel-tagline">Connect with me</span>
+        </div>
+      </div>
+      <div class="fl-panel-dots" aria-hidden="true">
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+    <div class="fl-panel-divider" aria-hidden="true"></div>
+    <ul class="fl-link-list" role="none">
+      <li role="none">
+        <a href="https://youtube.com/@flasha_0?si=Am46gTJ9Hk3lyHEV" target="_blank" rel="noopener noreferrer"
+           class="fl-link fl-link--yt" role="menuitem" aria-label="Flasha on YouTube (opens in new tab)">
+          <span class="fl-link-chip" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          </span>
+          <span class="fl-link-body">
+            <span class="fl-link-name">YouTube</span>
+            <span class="fl-link-handle">@flasha_0</span>
+          </span>
+          <span class="fl-link-go" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+          </span>
+        </a>
+      </li>
+      <li role="none">
+        <a href="https://www.instagram.com/flasha_0/" target="_blank" rel="noopener noreferrer"
+           class="fl-link fl-link--ig" role="menuitem" aria-label="Flasha on Instagram (opens in new tab)">
+          <span class="fl-link-chip" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          </span>
+          <span class="fl-link-body">
+            <span class="fl-link-name">Instagram</span>
+            <span class="fl-link-handle">@flasha_0</span>
+          </span>
+          <span class="fl-link-go" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+          </span>
+        </a>
+      </li>
+      <li role="none">
+        <a href="https://discord.com/users/1484153478421942335" target="_blank" rel="noopener noreferrer"
+           class="fl-link fl-link--dc" role="menuitem" aria-label="Flasha on Discord (opens in new tab)">
+          <span class="fl-link-chip" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057.1 18.079.11 18.1.128 18.113a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+          </span>
+          <span class="fl-link-body">
+            <span class="fl-link-name">Discord</span>
+            <span class="fl-link-handle">Flasha_0</span>
+          </span>
+          <span class="fl-link-go" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+          </span>
+        </a>
+      </li>
+      <li role="none">
+        <a href="https://api.whatsapp.com/send/?phone=201019953525" target="_blank" rel="noopener noreferrer"
+           class="fl-link fl-link--wa" role="menuitem" aria-label="Contact Flasha on WhatsApp (opens in new tab)">
+          <span class="fl-link-chip" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+          </span>
+          <span class="fl-link-body">
+            <span class="fl-link-name">WhatsApp</span>
+            <span class="fl-link-handle">+20 101 995 3525</span>
+          </span>
+          <span class="fl-link-go" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+          </span>
+        </a>
+      </li>
+      <li role="none">
+        <a href="https://t.me/Flasha_0" target="_blank" rel="noopener noreferrer"
+           class="fl-link fl-link--tg" role="menuitem" aria-label="Flasha on Telegram (opens in new tab)">
+          <span class="fl-link-chip" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+          </span>
+          <span class="fl-link-body">
+            <span class="fl-link-name">Telegram</span>
+            <span class="fl-link-handle">@Flasha_0</span>
+          </span>
+          <span class="fl-link-go" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+          </span>
+        </a>
+      </li>
+      <li role="none">
+        <a href="https://github.com/Flasha-0" target="_blank" rel="noopener noreferrer"
+           class="fl-link fl-link--gh" role="menuitem" aria-label="Flasha on GitHub (opens in new tab)">
+          <span class="fl-link-chip" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+          </span>
+          <span class="fl-link-body">
+            <span class="fl-link-name">GitHub</span>
+            <span class="fl-link-handle">Flasha-0</span>
+          </span>
+          <span class="fl-link-go" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+          </span>
+        </a>
+      </li>
+    </ul>
+    <div class="fl-panel-foot" aria-hidden="true">
+      <span class="fl-panel-foot-rule"></span>
+      <span class="fl-panel-foot-label">Crafted by Flasha 🎴</span>
+      <span class="fl-panel-foot-rule"></span>
+    </div>
+  </div>
+  <button id="fl-fab-btn" type="button"
+          aria-label="Open Flasha social links"
+          aria-expanded="false"
+          aria-controls="fl-fab-menu"
+          aria-haspopup="true">
+    <span class="fl-fab-halo fl-fab-halo--a" aria-hidden="true"></span>
+    <span class="fl-fab-halo fl-fab-halo--b" aria-hidden="true"></span>
+    <span class="fl-fab-face" aria-hidden="true">
+      <span class="fl-fab-ico fl-fab-ico--brand">🎴</span>
+      <span class="fl-fab-ico fl-fab-ico--close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6"  x2="6"  y2="18"/>
+          <line x1="6"  y1="6"  x2="18" y2="18"/>
+        </svg>
+      </span>
+    </span>
+  </button>
+</div>
+<!-- ════ FLASHA DESIGN SYSTEM v4.1 — END (FAB section) ════ -->
+
+<!-- Background decorative orbs -->
+<div class="site-bg-orb site-bg-orb--a" aria-hidden="true"></div>
+<div class="site-bg-orb site-bg-orb--b" aria-hidden="true"></div>
+<div class="site-bg-orb site-bg-orb--c" aria-hidden="true"></div>
+
+<!-- ══════════ HEADER ══════════ -->
+<div id="app-header">
+  <div id="app-header-top">
+    <div id="app-course-title">🎓 المواطنة الرقمية</div>
+    <div id="app-header-controls">
+      <span id="app-timer-display">00:00</span>
+      <button class="site-btn site-btn-primary"  id="app-btn-start">▶ بدء</button>
+      <button class="site-btn site-btn-danger"   id="app-btn-reset" style="display:none">↺ إعادة</button>
+      <button class="site-btn site-btn-outline"  id="app-btn-solutions">👁 إظهار الحلول</button>
+      <button class="site-btn site-btn-success"  id="app-btn-results">📊 النتيجة</button>
+      <button class="site-btn site-btn-outline"  id="app-btn-dark" title="تبديل المظهر">☀️</button>
+    </div>
+  </div>
+  <div id="app-timer-setup">
+    <label for="app-timer-input">مدة الامتحان (دقائق):</label>
+    <input type="number" id="app-timer-input" min="1" max="300" value="30" />
+  </div>
+  <div id="app-filter-bar">
+    <label for="app-section-select">عرض:</label>
+    <select id="app-section-select">
+      <option value="all">كل الأسئلة</option>
+      <option value="tf">صح / خطأ فقط</option>
+      <option value="mc">اختيار متعدد فقط</option>
+      <option value="essay">مقالي فقط</option>
+    </select>
+  </div>
+</div>
+
+<!-- ══════════ SCORE BAR ══════════ -->
+<div id="app-score-bar">
+  <span class="site-score-chip chip-correct" id="app-chip-correct">✔ صحيح: 0</span>
+  <span class="site-score-chip chip-wrong"   id="app-chip-wrong">✘ خطأ: 0</span>
+  <span class="site-score-chip chip-skipped" id="app-chip-skipped">– لم تُجَب: 0</span>
+  <span class="site-score-chip chip-pct"     id="app-chip-pct">النسبة: 0%</span>
+</div>
+
+<!-- ══════════ QUESTIONS ══════════ -->
+<main id="app-main" role="main">
+  <div id="app-empty-state">لا توجد أسئلة في هذا القسم.</div>
+</main>
+
+<!-- ════ FLASHA DESIGN SYSTEM v4.1 — Footer ════ -->
+<footer id="fl-footer" role="contentinfo">
+  <div class="fl-footer-shimmer" aria-hidden="true"></div>
+  <div class="fl-footer-inner">
+    <span class="fl-footer-rule"  aria-hidden="true"></span>
+    <p class="fl-footer-copy">
+      Crafted by&nbsp;
+      <a href="https://github.com/Flasha-0" target="_blank" rel="noopener noreferrer"
+         class="fl-footer-link" aria-label="Flasha on GitHub (opens in new tab)">
+        Flasha&nbsp;<span aria-hidden="true">🎴</span>
+      </a>
+    </p>
+    <span class="fl-footer-rule" aria-hidden="true"></span>
+  </div>
+</footer>
+<!-- ════ FLASHA DESIGN SYSTEM v4.1 — END ════ -->
+
+<!-- ⑤ Flasha script — before </body> with defer -->
+<script src="https://cdn.jsdelivr.net/gh/Flasha-0/flasha-design-system@main/flasha-scripts.js" defer></script>
+
+<!-- ⑥ Exam app script -->
+<script>
+// ══════════════════════════════════════
+//  RAW DATA
+// ══════════════════════════════════════
+const examData = {"true_false":["1. تعني المواطنة الرقمية باختصار توجيه وحماية للمستخدمين في العالم الرقمي. (صح)","2. تهدف المواطنة الرقمية في المقام الأول إلى فرض الرقابة الصارمة وتقييد حريات المستخدمين. (خطأ)","3. المواطن الرقمي هو الشخص الذي يستخدم الإنترنت بشكل منتظم وفعال وفق معايير محددة. (صح)","4. تبرز الآثار السلبية للتقنية الرقمية عندما يتم التمرد على القواعد الأخلاقية والضوابط القانونية. (صح)","5. مفهوم المواطنة الرقمية يقتصر تطبيقه على فئة الأطفال والمراهقين فقط دون الكبار. (خطأ)","6. ثورة الاتصالات الرقمية ساهمت بشكل مباشر في سرعة الوصول إلى مصادر المعلومات. (صح)","7. تعتبر المواطنة الرقمية بمثابة التعامل الذكي مع التكنولوجيا. (صح)","8. تشمل المواطنة الرقمية القواعد والضوابط المتبعة في الاستخدام الأمثل للقوى البشرية والتقنية. (صح)","9. يقتصر دور المواطنة الرقمية على الجانب الوقائي من أخطار التكنولوجيا. (خطأ)","10. التربية الرقمية تهدف إلى إيجاد سلوكيات مرغوبة ومحاربة السلوكيات المنبوذة في التعاملات الرقمية. (صح)","11. المواطنة الرقمية تساعد المواطنين على المساهمة في رقي الوطن بالاستخدام القويم للتقنية. (صح)","12. الخداع في الحوارات عبر الويب يعتبر من المخاطر التي تستوجب تعلم قواعد المواطنة الرقمية. (صح)","13. استخدام الأجهزة اللوحية والهواتف المحمولة جعل مراقبة الأبناء رقميا أسهل من الماضي. (خطأ)","14. تشير الدراسات إلى أن معدل استخدام الأطفال للأجهزة الرقمية قد يتجاوز الساعات التي يقضونها مع والديهم. (صح)","15. تعليم قواعد الاستخدام التقني للأبناء يعتبر أفضل من استخدام القهر والعنف معهم. (صح)","16. تهدف القوانين الرقمية إلى حماية الملكية الفكرية والحد من القرصنة الإلكترونية. (صح)","17. التجارة الإلكترونية هي تبادل السلع والخدمات عبر الوسائط الرقمية كجزء من المواطنة الرقمية. (صح)","18. مفهوم التنور الرقمي يعني امتلاك الحد الأدنى من المعارف والمهارات التقنية اللازمة للمواطن. (صح)","19. الصحة والسلامة الرقمية تعني الحفاظ على الأجهزة من الفيروسات. (خطأ - تعني الحفاظ على صحة الإنسان البدنية والنفسية)","20. الحقوق والمسؤوليات الرقمية تعني توازن ما للمستخدم من امتيازات وما عليه من واجبات تجاه الآخرين. (صح)","21. عند كتابة بريد إلكتروني رسمي، يفضل استخدام اللون الأصفر الفاقع لتمييز النص الهام. (خطأ)","22. ينصح باستخدام برامج التشفير (مثل PGP) عند إرسال معلومات سرية أو حساسة للغاية. (صح)","23. يفضل استخدام بروتوكول \"https\" بدلاً من \"http\" لتأمين بيانات الدخول لمواقع التواصل. (صح)","24. عند تعرضك لتهديد مباشر من متحرش، يجب عليك حذف كافة الرسائل فورا لنسيان الأمر. (خطأ - يجب الاحتفاظ بها كدليل)","25. يجب تفعيل خاصية \"إعادة التوجيه\" للبريد الإلكتروني عندما يكون المستخدم مشغولاً أو غير متواجد. (خطأ - بل التفعيل للرد التلقائي)","26. يعد استخدام الحروف الكبيرة (Capital Letters) في اللغة الإنجليزية أثناء الحوار الرقمي تعبيراً عن الصراخ. (صح)","27. للحفاظ على سلامة العين، يجب ضبط زاوية شاشة الحاسوب بحيث تكون في مستوى النظر أو أسفله قليلا. (صح)","28. يفضل استخدام كلمات سر قوية ومعقدة لإغلاق الحاسوب أو الهاتف الذكي لحمايته. (صح)","29. عند القيام بعمليات بنكية حساسة، يفضل استخدام شبكات الواي فاي (Wi-Fi) العامة والمجانية. (خطأ)","30. يجب الاحتفاظ بنسخة احتياطية مشفرة من الملفات الهامة في وسيط تخزين خارجي أو سحابي. (صح)","31. ينصح بالرد على جميع الرسائل المزعجة (Spam) ومطالبتهم بالتوقف عن الإرسال. (خطأ - الرد يؤكد أن الحساب نشط ويزيد الإزعاج)","32. يفضل اختيار عنوان بريد إلكتروني يعكس الشخصية الحقيقية أو الرسمية للمستخدم. (صح)","33. في حال تكرار حروف كلمة مثل \"جمييييييلة\" في الكتابة، يعتبر ذلك ممارسة صحيحة للياقة الرقمية للتأكيد. (خطأ)","34. يجب مراجعة الأخطاء اللغوية والإملاء قبل الضغط على زر الإرسال في المراسلات الرقمية. (صح)","35. يفضل وضع الهاتف المحمول على وضع \"الصمت\" أو \"الاهتزاز\" أثناء حضور الندوات والمؤتمرات. (صح)","36. عند استخدام لغة الفرانكو (Franco) في الحوارات الرسمية نساهم في تعزيز الهوية الرقمية العربية. (خطأ)","37. يجب طلب الإذن من صاحب الملف أو الرسالة قبل إعادة توجيهها أو نسخها لمستخدم آخر. (صح)","38. ينصح بضبط إعدادات المتصفح بحيث لا يحتفظ ببيانات المستخدم الحساسة. (صح)","39. عند التعامل مع شخص أساء فهمك رقميا يفضل الرد عليه باللطف وتوضيح اللبس بدلا من الانفعال. (صح)","40. يجب عدم إدراج الصور الشخصية أو العائلية الكاشفة في الحسابات العامة لتجنب الاهتمام غير المرغوب فيه. (صح)","41. تصنف الجرائم التي تستهدف تدمير البنى التحتية للمواقع الحكومية كجرائم ضد الملكية. (خطأ - ضد الحكومات/المجتمع)","42. تمتاز الجريمة الإلكترونية بسهولة ارتكابها نظراً لإمكانية تنفيذها بعيداً عن الرقابة الأمنية المباشرة. (صح)","43. تعتبر الجريمة الإلكترونية عابرة للحدود لأنها لا تعترف بعنصري الزمان والمكان. (صح)","44. تنوع فئات مرتكبي الجرائم الإلكترونية يجعل من الصعب التنبؤ بهويتهم أو أعمارهم بدقة. (صح)","45. الشعور بالقلق الشديد عند انقطاع الإنترنت يعتبر مؤشراً قوياً على وجود حالة إدمان رقمي. (صح)","46. تكرار استخدام \"عاجل وهام\" في مواضيع البريد الإلكتروني يفقدها فاعليتها وتأثيرها مستقبلا. (صح)","47. إهمال الصيانة الدورية للحاسوب يؤدي بالضرورة إلى إضعاف مستوى الأمن الرقمي للجهاز. (صح)","48. انخفاض القدرة على التفكير الناقد والابتكار يعتبر من الأعراض الجوهرية للأمية الرقمية والمعلوماتية. (صح)","49. الجرائم الإلكترونية تعتبر أكثر عنفاً وجهداً. (خطأ - لا تتطلب جهداً بدنياً وعنفاً مثل الجرائم التقليدية)","50. الهدف من استخدام رموز المشاعر (Emojis) هو تقليل احتمالية سوء فهم الرسائل المكتوبة. (صح)","51. تحليل تقييمات المشترين التي تقل عن 98% يساعد في اتخاذ قرار سليم بشأن موثوقية التاجر الإلكتروني. (صح)","52. عدم ممارسة التفكير الناقد في المجتمع الرقمي يعد عائقا أمام تحقيق التنور الرقمي الكامل. (صح)","53. سرقة الهوية الرقمية تندرج تحت تصنيف الجرائم \"الشخصية\" لأنها تستهدف بيانات الفرد الخاصة. (صح)","54. يعد الاتجاه نحو تشفير الاتصالات حقا تقليديا في ظل العولمة التكنولوجية لضمان الخصوصية. (صح)","55. الاعتماد على \"المعاينات\" قبل الدفع عند الشراء عبر مواقع التواصل يقلل من مخاطر الاحتيال المالي. (صح)","56. استخدام نظام الدفع المسبق \"PrePaid\" في التسوق الإلكتروني يزيد من احتمالية اختراق الحسابات البنكية الرئيسية. (خطأ - بل يقلل لأنها بطاقة منفصلة)","57. إرسال مرفقات كبيرة جدا دون ضغطها ينم عن غياب اللياقة الرقمية في التعامل مع وقت المتلقي. (صح)","58. استعادة النظام (System Restore) تعتبر وسيلة تقنية لتحليل المشكلات ومعالجتها دون فقدان البيانات بالكامل. (صح)","59. الجرائم ضد الملكية الإلكترونية تركز أساسا على انتحال الشخصية الرقمية للأفراد. (خطأ - تركز على الملكية الفكرية والأموال)","60. التفاعل الإيجابي مع إبداعات الآخرين بالثناء والشكر يعد جزءاً من تعزيز قيم المواطنة الرقمية. (صح)","61. عند استخدام كمبيوتر عام، يفضل إجراء الأنشطة الهامة مثل الأعمال البنكية والتسوق. (خطأ)","62. تحديث برامج الحماية والفيروسات بصورة دورية أمر ضروري. (صح)","63. الرد على البريد المزعج (Spam) هو وسيلة فعالة للتخلص منه. (خطأ)","64. تحميل البرمجيات من المواقع المأمونة يقلل من خطر البرمجيات الضارة. (صح)","65. الزاوية المثالية للنظر إلى شاشة الحاسوب هي من 45 إلى 60 درجة باتجاه الأعلى. (خطأ - من 15 إلى 30 للأسفل)","66. استخدام سماعات الأذن بمستوى صوت عال آمن ولا يسبب أي ضرر. (خطأ)","67. المجهولية في الاتصالات الرقمية قد تكون مهمة لحرية التعبير. (صح)","68. تطبيق برامج الحماية من الفيروسات ليس ضروريا في المجتمع الرقمي. (خطأ)","69. من اللياقة الرقمية عدم الإساءة للآخرين بسبب العرق أو الدين. (صح)","70. لا يجب الكشف عن كلمة المرور الخاصة بالحسابات الشخصية للآخرين. (صح)","71. من المقبول مشاركة المعلومات الشخصية في غرف الدردشة بحذر. (خطأ - غير مقبول مشاركتها مع الغرباء)","72. يجوز استخدام الحسابات والبريد الإلكتروني الدراسي لأغراض شخصية. (خطأ)","73. احترام قوانين حماية الملكية الفكرية أمر ضروري في الفضاء الرقمي. (صح)","74. استخدام الخطوط الغريبة في الكتابة يساعد على إيصال الرسالة بشكل أفضل. (خطأ)","75. يجب الرد على جميع رسائل البريد الإلكتروني الواردة. (خطأ - ليس المزعج أو المشبوه)","76. الجريمة الإلكترونية هي سلوك قانوني يتم باستخدام الأجهزة الإلكترونية. (خطأ)","77. نقل البرمجيات الضارة يندرج تحت الجرائم ضد الحكومات. (خطأ - يصنف غالباً ضد الأفراد أو الملكية، إلا إذا استهدف حكومة)","78. الجرائم الإلكترونية تتميز بسهولة ارتكابها بعيدا عن الرقابة الأمنية. (صح)","79. تحديد حجم الضرر الناجم عن الجرائم الإلكترونية أمر سهل مقارنة بالجرائم العادية. (خطأ - يصعب تحديده)","80. الجرائم الإلكترونية تتميز بأنها عابرة للحدود ولا تعترف بعنصر المكان والزمان. (صح)","81. قرصنة برامج الحاسوب تعتبر من الجرائم الإلكترونية الواقعة بواسطة الحاسوب. (صح)","82. محو الأمية الرقمية يتضمن معرفة كيفية تقييم المعلومات ومصادرها. (صح)","83. التجارة الإلكترونية تعني عمليات البيع والشراء التقليدية في المتاجر. (خطأ - تتم عبر الوسائط الرقمية)","84. يجب إجراء المعاملات المالية عبر الإنترنت من حاسوب عام لتجنب المخاطر. (خطأ)"],"multiple_choice":[{"question":"1. أي مما يلي يمثل الهدف الرئيسي للمواطنة الرقمية ؟","options":["- أ) التحكم والمراقبة (غلط: لأن المواطنة الرقمية لا تهدف للقمع والاستبداد).","- ب) توجيه وحماية المستخدمين (صح: لأنها تهدف لترشيد السلوك وتوفير الحماية من المخاطر الرقمية).","- ج) تقييد الحريات الرقمية (غلط: لأنها تدعم حرية التعبير بمسؤولية).","- د) إقصاء غير المستخدمين للتكنولوجيا (غلط: هي تهدف لإدماج الجميع وتثقيفهم)."]},{"question":"2. يعد ......... أحد الحقوق الأساسية للمواطن الرقمي","options":["- أ) الحق في نشر المعلومات المضللة (غلط: هذا جريمة وتضليل).","- ب) الحق في انتهاك حقوق الملكية الفكرية (غلط: هذا سرقة ويعاقب عليها القانون).","- ج) الحق في الخصوصية (صح: من أهم حقوق المواطن الرقمي حماية بياناته الشخصية من التتبع).","- د) الحق في التعدي على الآخرين (غلط: يتنافى مع مبدأ اللياقة والأمن)."]},{"question":"3. ما مسؤولية شركات تقديم خدمة استضافة المواقع الشبكية بشكل عام ؟","options":["- أ) الإشراف التحريري على كل المحتوى المنشور (غلط: لا يمكنها مراجعة كل شيء لحظياً).","- ب) كونها قنوات لنقل المعلومات (صح: هي توفر البنية التحتية فقط وتعتبر ناقلاً محايداً ما لم تبلغ بانتهاك).","- ج) تحمل المسؤولية القانونية عن كل المحتوى (غلط: المستخدم هو المسؤول الأول عن محتواه).","- د) منع تدفق المعلومات (غلط: دورها هو تسهيل التدفق وليس منعه)."]},{"question":"4. ماذا يعني التشفير (Encryption) في مجال الاتصالات الرقمية ؟","options":["- أ) تقنية لمراقبة الاتصالات (غلط: هو يمنع المراقبة).","- ب) أداة للتحكم في المعلومات (غلط: ليس وظيفته التحكم).","- ج) وسيلة لتحديد هوية المتصل (غلط: هذه وظيفة التوثيق Authentication).","- د) تقنية لحماية الاتصالات والمراسلات من التدخل (صح: يقوم بتحويل البيانات لرموز غير مقروءة لحمايتها من المتلصصين)."]},{"question":"5. أي مما يلي يعتبر من ممارسات الأمن الرقمي ؟","options":["- أ) استخدام برامج الحماية من الفيروسات (صح: لأنها خط الدفاع الأول لحماية الجهاز).","- ب) مشاركة كلمات المرور مع الأصدقاء (غلط: يضعف الحماية ويعرض الحسابات للسرقة).","- ج) فتح مرفقات البريد الإلكتروني غير المتوقعة (غلط: قد تحتوي على برمجيات خبيثة).","- د) تجنب تحديث برامج الحماية (غلط: التحديث ضروري لسد الثغرات)."]},{"question":"6. لماذا يفضل استخدام برامج تدمير الملفات عند الرغبة في التخلص من ملفات معينة ؟","options":["- أ) لتسريع عملية حذف الملفات (غلط: سرعة الحذف ليست الهدف بل أمان الحذف).","- ب) لمنع استرجاع الملفات مرة أخرى (صح: لأن الحذف العادي يبقي أثراً يمكن استرجاعه ببرامج خاصة).","- ج) لتوفير مساحة تخزين على الحاسوب (غلط: الحذف العادي يوفر المساحة أيضاً).","- د) لحماية الحاسوب من الفيروسات (غلط: برامج التدمير تحذف الملفات ولا تعالج الفيروسات)."]},{"question":"7. ما أهمية تحديث برامج الحماية ومقاومة الفيروسات ؟","options":["- أ) تسريع عمل الحاسوب (غلط: قد يستهلك التحديث موارد الجهاز ولكنه يحميه).","- ب) تغيير واجهة المستخدم (غلط: ليس الهدف الأساسي).","- ج) توفير مساحة تخزين أكبر (غلط: التحديثات غالباً تأخذ مساحة إضافية).","- د) إصلاح الثغرات الأمنية والأخطاء (صح: للتعرف على الفيروسات الجديدة التي تظهر يومياً)."]},{"question":"8. ما المقصود بالبريد المزعج (Spam) ؟","options":["- أ) الرسائل التي تذكرك بالمواعيد (غلط: هذه رسائل خدمية مفيدة).","- ب) الرسائل التي تعد بأشياء غير حقيقية أو تحذيرات زائفة (صح: وهي رسائل عشوائية تُرسل بغرض الإعلانات أو الاحتيال).","- ج) الرسائل التي تحتوي على مرفقات هامة (غلط: هذه رسائل عمل أو شخصية).","- د) البريد الإلكتروني الوارد من الأصدقاء فقط (غلط: البريد المزعج يأتي من مجهولين)."]},{"question":"9. لماذا يفضل فحص مرفقات البريد الإلكتروني قبل تحميلها ؟","options":["- أ) للتأكد من خلوها من الفيروسات (صح: لأنها من أكثر طرق انتشار البرمجيات الخبيثة).","- ب) للتأكد من حجم الملف (غلط: الحجم يظهر دون فحص).","- ج) لتسريع عملية التحميل (غلط: الفحص يأخذ وقتاً إضافياً).","- د) لتغيير صيغة الملف (غلط: الفحص لا يغير الصيغ)."]},{"question":"10. ما هي ميزة تصفح المواقع بالصيغة المخفية (InPrivate) ؟","options":["- أ) تسريع تصفح الإنترنت (غلط: لا يؤثر على السرعة).","- ب) تحميل الملفات بشكل أسرع (غلط: لا علاقة له بالسرعة).","- ج) منع الآخرين من رؤية المواقع التي تمت زيارتها (صح: لأنه لا يحفظ سجل التصفح History أو الكوكيز بعد إغلاقه).","- د) لتغيير تصميم المواقع (غلط: التصميم ثابت)."]},{"question":"11. ما أهمية حذف ملفات تعريف الارتباط (Cookies) ؟","options":["- أ) زيادة سرعة الإنترنت (غلط: وجودها أحياناً يسرع فتح المواقع).","- ب) حماية الخصوصية ومنع حفظ البيانات المدخلة (صح: لأنها تقوم بتتبع نشاطك وبياناتك الإعلانية والشخصية).","- ج) تغيير تصميم المواقع (غلط).","- د) إضافة خصائص جديدة للمتصفح (غلط)."]},{"question":"12. لماذا يفضل عدم نشر الصور وأفلام الفيديو قبل استئذان من يظهرون فيها ؟","options":["- أ) لتجنب انتهاك حقوق الملكية الفكرية (غلط: هي حقوق شخصية وليست فكرية هنا).","- ب) للحصول على موافقة قانونية (غلط: الموافقة الأخلاقية تسبق القانونية).","- ج) لزيادة عدد المشاهدات (غلط).","- د) لحماية خصوصية الآخرين (صح: احتراماً للياقة الرقمية وعدم التعدي على مساحتهم الخاصة)."]},{"question":"13. أي من الزوايا التالية هي الأفضل لراحة العين عند الجلوس أمام شاشة الحاسوب ؟","options":["- أ) 0 إلى 15 درجة باتجاه الأعلى (غلط: ترهق العين).","- ب) 15 إلى 30 درجة باتجاه الأسفل (صح: هذا الوضع الطبيعي والمريح للعين وعضلات الرقبة).","- ج) 30 إلى 45 درجة بشكل أفقي (غلط).","- د) 45 إلى 60 درجة باتجاه الأعلى (غلط)."]},{"question":"14. ما الوضع الصحيح للساعدين عند استخدام لوحة المفاتيح ؟","options":["- أ) مد الساعدين إلى الأمام (غلط: يسبب شداً عضلياً).","- ب) رفع الساعدين بزاوية 45 درجة (غلط: يرهق الأكتاف).","- ج) أن يكونا موازيين للأرضية (صح: لتقليل الضغط على المفاصل والأعصاب).","- د) خفض الساعدين تحت مستوى لوحة المفاتيح (غلط)."]},{"question":"15. ما هي مسؤولية شركات تقديم خدمة استضافة المواقع الشبكية بشكل عام ؟","options":["- أ) العمل كقنوات لنقل المعلومات (صح: هي ناقل للمحتوى).","- ب) الإشراف التحريري على كل المحتوى المنشور (غلط).","- ج) تحمل المسؤولية القانونية عن كل المحتوى (غلط).","- د) منع تدفق المعلومات عبر الإنترنت (غلط)."]},{"question":"16. ما هي الطريقة المثلى لاختيار كلمة مرور آمنة ؟","options":["- أ) استخدام تاريخ الميلاد أو رقم الهاتف (غلط: يسهل تخمينها جداً).","- ب) استخدام كلمات مرور قصيرة وسهلة التخمين (غلط).","- ج) استخدام مزيج من الأرقام والحروف والرموز (صح: لجعل اختراقها عن طريق التخمين أو البرامج أمراً شبه مستحيل).","- د) عدم تغيير كلمة المرور مطلقا (غلط: يجب تغييرها دورياً)."]},{"question":"17. ما الذي يجب تجنبه عند استخدام شبكات الواي فاي العامة ؟","options":["- أ) إجراء المعاملات البنكية السرية (صح: لأن هذه الشبكات غير مشفرة ويسهل اعتراض البيانات فيها).","- ب) تصفح المواقع الإخبارية (غلط: تصفح آمن نسبياً).","- ج) تحميل الملفات الكبيرة (غلط: قد يكون بطيئاً لكنه غير خطير أمنياً).","- د) استخدام البريد الإلكتروني (غلط: آمن إذا كان عادياً وليس به بيانات حساسة)."]},{"question":"18. ما الطريقة الصحيحة للتعامل مع المعلومات الشخصية الخاصة بالآخرين على الإنترنت؟","options":["- أ) مشاركتها مع الأصدقاء والمعارف (غلط: انتهاك للخصوصية).","- ب) التعامل معها بحذر وعدم تناقلها (صح: من أساسيات اللياقة واحترام الآخرين).","- ج) استخدامها في الأبحاث والدراسات دون إذن (غلط).","- د) نشرها على وسائل التواصل الاجتماعي (غلط)."]},{"question":"19. أي مما يلي يمثل انتهاكا لحقوق الملكية الفكرية في البيئة الرقمية ؟","options":["- أ) الإشارة إلى المصدر عند الاقتباس (غلط: هذا هو التصرف الصحيح).","- ب) استخدام البرامج مفتوحة المصدر (غلط: هي مجانية ومصرح بها).","- ج) إنشاء محتوى أصلي ومبتكر (غلط: هذا إبداع شخصي).","- د) نسخ المحتوى دون الإشارة للمصدر (صح: هذا يعتبر سرقة أدبية وفكرية)."]},{"question":"20. ما هي أفضل الممارسات عند الكتابة في المنتديات أو وسائل التواصل الاجتماعي؟","options":["- أ) استخدام لغة الفرانكو لتسهيل التواصل (غلط: تضعف الهوية اللغوية).","- ب) تكرار الحروف والكلمات للتأكيد (غلط: يخالف اللياقة اللغوية).","- ج) الالتزام باللغة العربية الفصحى واستخدام علامات الترقيم (صح: لضمان وصول المعنى بوضوح واحترافية).","- د) تجاهل الأخطاء اللغوية والإملائية (غلط)."]},{"question":"21. كيف يجب التعامل مع الإهانات والشتائم في الحوارات الرقمية ؟","options":["- أ) تجاهلها وعدم الرد عليها (صح: لعدم الانجرار وراء الاستفزاز ويمكن عمل حظر للمسيء).","- ب) الرد بالمثل واستخدام نفس الأسلوب (غلط: يزيد من المشكلة).","- ج) نشر الإهانة على أوسع نطاق (غلط: ينشر السلبية).","- د) التفاعل معها بشكل عدواني (غلط)."]},{"question":"22. متوسط العمر المتوقع للذكور في مصر عام 2020:","options":["- أ) 60.5 سنة (غلط: نسبة قديمة جداً).","- ب) 66 سنة (غلط).","- ج) 73 سنة (صح: أو مقارب جداً للمعدلات الرسمية لمتوسط الأعمار في الإحصائيات الحديثة).","- د) [خيار غير محدد] (غلط)."]},{"question":"23. ما المقياس الداعم لبيان القصور في النمو عند الأطفال:","options":["- أ) الوزن بالنسبة للطول (غلط: يدل على النحافة أو السمنة).","- ب) مؤشر الكتلة الجسمية (غلط: للبالغين أو للوزن العام).","- ج) الطول بالنسبة للعمر (صح: وهو المؤشر العلمي الذي يقيس حالة \"التقزم\").","- د) [خيار غير محدد] (غلط)."]},{"question":"24. ما اسم التقرير الذي يتناول الأوضاع التغذوية للأطفال في مصر:","options":["- أ) تقرير التنمية البشرية (صح: يتناول مؤشرات الصحة والتعليم والتغذية بصفة شاملة).","- ب) تقرير منظمة الصحة (غلط: عام عالمياً وليس خاصاً بمصر محلياً كإصدار).","- ج) تقرير الفاو الغذائي (غلط: يركز على الزراعة والغذاء عموماً).","- د) [خيار غير محدد] (غلط)."]},{"question":"25. ما نسبة الأطفال الذين يعانون من التقزم:","options":["- أ) 3.1% (غلط).","- ب) 5.5% (غلط).","- ج) 9.5% (صح: وفقاً لبعض الإحصاءات والتقارير المعتمدة في المناهج كمتوسط).","- د) [خيار غير محدد] (غلط)."]},{"question":"26. العلاقة بين انخفاض وفيات الرضع ومتوسط العمر المتوقع هي:","options":["- أ) عكسية (غلط: لو زاد الانخفاض زاد العمر، فالعلاقة هنا طردية مع الانخفاض).","- ب) متوازية (غلط).","- ج) طردية (صح: كلما زاد التحسن بانخفاض الوفيات، زاد متوسط العمر المتوقع للمجتمع).","- د) [خيار غير محدد] (غلط)."]},{"question":"27. ماذا ينتج عن الفجوة الغذائية:","options":["- أ) انخفاض أسعار الغذاء (غلط).","- ب) تراجع استهلاك الغذاء (غلط).","- ج) زيادة استهلاك الغذاء وارتفاع أسعاره (صح: لأن الطلب يفوق العرض المحلي فيزيد الاستيراد وترتفع الأسعار).","- د) [خيار غير محدد] (غلط)."]},{"question":"28. ما أحد الحلول المقترحة لزيادة مساهمة الإناث في سوق العمل؟","options":["- أ) تقليل فرص التعليم (غلط: نتيجة عكسية).","- ب) تأجيل الزواج (غلط: ليس حلاً عملياً أو شاملاً).","- ج) الاهتمام بتعليم الإناث (صح: التعليم هو المفتاح الأساسي لتأهيل المرأة لسوق العمل).","- د) [خيار غير محدد] (غلط)."]},{"question":"29. من مظاهر تمكين المرأة:","options":["- أ) الحد من عمل المرأة في القرى (غلط: تهميش).","- ب) الاهتمام بالإنجاب فقط (غلط: تقييد لدورها).","- ج) تعزيز دورها الاجتماعي والاقتصادي (صح: التمكين يعني مشاركتها الفعالة في كافة قطاعات المجتمع).","- د) [خيار غير محدد] (غلط)."]},{"question":"30. ما الفئة العمرية التي تتركز فيها البطالة ؟","options":["- أ) من 40 إلى 60 سنة (غلط).","- ب) من 30 إلى 50 سنة (غلط).","- ج) أقل من 30 سنة (صح: فئة الشباب وحديثي التخرج هي الأكثر معاناة من البطالة).","- د) [خيار غير محدد] (غلط)."]},{"question":"31. أين تتركز البطالة بشكل خاص ؟","options":["- أ) بين الحرفيين والمهنيين (غلط: لديهم طلب بالسوق).","- ب) بين الحاصلين على مؤهلات متوسطة (صح: بسبب كثرة أعدادهم وعدم توافق المهارات أحياناً مع السوق).","- ج) بين الحاصلين على شهادات عليا (غلط: موجودة ولكن نسبتها الأكبر في المؤهلات المتوسطة).","- د) [خيار غير محدد] (غلط)."]},{"question":"32. الفاعلية في الإعلام الرقمي تعني:","options":["- أ) التواصل بفاعلية مع المتشابهين عرقياً وأيدلوجياً (غلط: هذا تواصل منغلق).","- ب) زيادة المتابعين بأي طريقة (غلط: الكم لا يعني الفاعلية).","- ج) الرسالة الإعلامية تحقق أهدافها بفاعلية (صح: وهو التأثير المطلوب في الجمهور المستهدف).","- د) [خيار غير محدد] (غلط)."]},{"question":"33. من سلبيات الإعلام الرقمي:","options":["- أ) السرعة في نشر المعلومة (غلط: إيجابية).","- ب) وصول رد فعل الجمهور إلى مصدر الرسالة (غلط: إيجابية تفاعلية).","- ج) اختراق خصوصية الآخرين (صح: بسبب سهولة الوصول والتتبع ونشر الشائعات).","- د) [خيار غير محدد] (غلط)."]},{"question":"34. أخطر وأسرع وسائل الحرب النفسية:","options":["- أ) الإعلام الرقمي (غلط: وسيلة ولكن ليست الأداة نفسها).","- ب) الشائعات (صح: فهي تنتشر كالنار في الهشيم وتهدم معنويات المجتمعات).","- ج) حروب الجيل الرابع (غلط: هو المسمى العام وليس الوسيلة المباشرة).","- د) [خيار غير محدد] (غلط)."]},{"question":"35. دراسة الإعلام الرقمي تفيد في:","options":["- أ) فهم محتوى الرسالة الإعلامية (صح).","- ب) تحليل الأهداف غير المعلنة للمصدر (صح).","- ج) إتاحة التفاعلية مع الجمهور (صح).","- د) جميع ما سبق (صح: لأن دراسة الإعلام تشمل تحليل المحتوى والأهداف والجمهور)."]},{"question":"36. جريمة تعتبر البطالة سبباً رئيساً لها:","options":["- أ) السب والقذف (غلط).","- ب) الهجرة غير الشرعية (صح: يبحث الشباب العاطل عن أي فرصة خارجية حتى لو بطرق مميتة).","- ج) عمالة الأطفال (غلط: سببها الفقر أساساً).","- د) [خيار غير محدد] (غلط)."]},{"question":"37. حروب الجيل الرابع أسلوب بدأ استخدامه من قبل الجيش:","options":["- أ) الروسي (غلط).","- ب) الأمريكي (صح: ظهر المصطلح لأول مرة عام 1989 من قبل باحثين عسكريين أمريكيين).","- ج) الياباني (غلط).","- د) [خيار غير محدد] (غلط)."]},{"question":"38. من خصائص الإعلام الرقمي:","options":["- أ) التفاعلية (صح).","- ب) الأممية (صح: عبور الحدود والقارات).","- ج) السرعة (صح: النشر اللحظي).","- د) جميع ما سبق (صح: كل هذه المميزات متوفرة فيه)."]},{"question":"39. من المصادر الوطنية التي تصدر عن الدول داخلياً وتساهم في بناء حقوق الإنسان:","options":["- أ) التشريعات الدولية (غلط: مصدر دولي).","- ب) أحكام القضاء الداخلي (صح: المحاكم الوطنية والدساتير ترسي قواعد الحقوق داخلياً).","- ج) آراء الفقهاء المعاصرين (غلط: مصادر فقهية وليست رسمية ملزمة).","- د) [خيار غير محدد] (غلط)."]},{"question":"40. حرية الفرد في التعبير عن آرائه وأفكاره دون الإضرار بحقوق الآخرين هي من حقوق الإنسان التي تدخل في:","options":["- أ) الحق في الاعتقاد والعبادة (غلط: خاص بالدين).","- ب) الحق في التعبير عن الرأي (صح: من الحقوق المدنية والسياسية المكفولة لكل إنسان).","- ج) الحق في الهجرة (غلط: خاص بالتنقل).","- د) [خيار غير محدد] (غلط)."]}],"essay":[{"question":"1. ما أهم الاعتبارات الأخلاقية التي يجب مراعاتها عند استخدام مواقع التواصل الاجتماعي؟","answer":"يجب احترام خصوصية الآخرين وعدم نشر صورهم أو بياناتهم دون إذنهم، تجنب التشهير أو نشر الشائعات والأخبار الكاذبة، التفاعل بإيجابية واحترام وجهات النظر المختلفة دون تنمر أو لغة مسيئة، ومراعاة حقوق الملكية الفكرية عند مشاركة المحتوى بالإشارة إلى المصدر الأصلي."},{"question":"2. ما أهم الاعتبارات الأخلاقية التي يجب مراعاتها عند استخدام البريد الإلكتروني؟","answer":"الالتزام باللياقة الرقمية عبر استخدام عناوين رسمية للرسالة وواضحة، تجنب إرسال رسائل مزعجة (Spam)، التأكد من سلامة المرفقات من الفيروسات قبل إرسالها، عدم كتابة النص بالكامل بحروف كبيرة (Capital Letters) لتجنب الإيحاء بالصراخ، واحترام وقت المتلقي بالاختصار والوضوح."},{"question":"3. صنف أهم محاور المواطنة الرقمية الرئيسة والفرعية؟","answer":"تنقسم المواطنة الرقمية إلى 9 محاور رئيسية، ويمكن تصنيفها تحت ثلاث فئات أساسية:\nأ) احترم نفسك والآخرين (الوصول الرقمي، اللياقة الرقمية، القوانين الرقمية).\nب) علم نفسك وتواصل مع الآخرين (الاتصالات الرقمية، محو الأمية الرقمية، التجارة الإلكترونية).\nج) احمِ نفسك والآخرين (الحقوق والمسؤوليات الرقمية، الأمن الرقمي، الصحة والسلامة الرقمية)."},{"question":"4. ما المقصود باللياقة الرقمية في احترام الملكية الفكرية؟","answer":"هي التزام المستخدم أدبياً وأخلاقياً بتقدير جهود المبدعين وصناع المحتوى على الإنترنت، ويتم ذلك من خلال عدم نسخ أو سرقة المواد الرقمية (سواء نصوص، صور، برامج، أو فيديوهات) ونسبتها للنفس، بل يجب دائماً الاقتباس السليم والإشارة إلى المصدر الأصلي للمعلومة، واستخدام البرمجيات بطرق شرعية غير مقرصنة."}]};
+
+// ══════════════════════════════════════
+//  PARSE
+// ══════════════════════════════════════
+function parseMCCorrectIndex(options) {
+  for (let i = 0; i < options.length; i++) {
+    if (options[i].includes('(صح')) return i;
+  }
+  return 0;
+}
+
+function parseTF(str, idx) {
+  const correctMatch = str.match(/\(صح\)/);
+  const isCorrect = !!correctMatch;
+  let qText = str.replace(/\s*\((صح|خطأ)[^)]*\)\s*$/, '').trim();
+  qText = qText.replace(/^\d+\.\s*/, '').trim();
+  const expMatch = str.match(/\((صح|خطأ)([^)]*)\)/);
+  let explanation = '';
+  if (expMatch) {
+    const tag = expMatch[1];
+    const extra = expMatch[2].replace(/^\s*-\s*/, '').trim();
+    if (extra) explanation = extra;
+    else explanation = tag === 'صح' ? 'هذه العبارة صحيحة.' : 'هذه العبارة خاطئة.';
+  }
+  return {
+    id: 'tf_' + idx,
+    type: 'true_false',
+    question: qText,
+    options: ['صح', 'خطأ'],
+    correct_index: isCorrect ? 0 : 1,
+    explanations: [
+      isCorrect ? explanation : 'هذا الاختيار صحيح.',
+      isCorrect ? 'هذا الاختيار خاطئ.' : explanation
+    ]
+  };
+}
+
+function parseMC(obj, idx) {
+  const correctIdx = parseMCCorrectIndex(obj.options);
+  const cleanOpts = obj.options.map(o => {
+    let text = o.replace(/^-\s*[أ-ي]\)\s*/, '').trim();
+    text = text.replace(/\s*\((صح|غلط)[^)]*\)\.?\s*$/, '').trim();
+    return text;
+  });
+  const explanations = obj.options.map(o => {
+    const m = o.match(/\((صح|غلط)([^)]*)\)/);
+    if (!m) return '';
+    const tag = m[1];
+    const rest = m[2].replace(/^\s*:\s*/, '').trim();
+    if (rest) return rest;
+    return tag === 'صح' ? 'هذا هو الخيار الصحيح.' : 'هذا الخيار خاطئ.';
+  });
+  let qText = obj.question.replace(/^\d+\.\s*/, '').trim();
+  return {
+    id: 'mc_' + idx,
+    type: 'multiple_choice',
+    question: qText,
+    options: cleanOpts,
+    correct_index: correctIdx,
+    explanations
+  };
+}
+
+const allQuestions = [];
+examData.true_false.forEach((s, i) => allQuestions.push({ ...parseTF(s, i), section: 'tf' }));
+examData.multiple_choice.forEach((o, i) => allQuestions.push({ ...parseMC(o, i), section: 'mc' }));
+examData.essay.forEach((o, i) => allQuestions.push({
+  id: 'essay_' + i,
+  type: 'essay',
+  section: 'essay',
+  question: o.question.replace(/^\d+\.\s*/, '').trim(),
+  answer: o.answer
+}));
+
+// ══════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════
+const state = {
+  answers: {},
+  showAll: false,
+  timerRunning: false,
+  timerSeconds: 0,
+  timerInterval: null,
+  currentFilter: 'all'
+};
+
+// ══════════════════════════════════════
+//  DOM REFERENCES
+// ══════════════════════════════════════
+const mainEl        = document.getElementById('app-main');
+const emptyEl       = document.getElementById('app-empty-state');
+const timerDisplay  = document.getElementById('app-timer-display');
+const timerInput    = document.getElementById('app-timer-input');
+const btnStart      = document.getElementById('app-btn-start');
+const btnReset      = document.getElementById('app-btn-reset');
+const btnSolutions  = document.getElementById('app-btn-solutions');
+const btnResults    = document.getElementById('app-btn-results');
+const btnDark       = document.getElementById('app-btn-dark');
+const scoreBar      = document.getElementById('app-score-bar');
+const chipCorrect   = document.getElementById('app-chip-correct');
+const chipWrong     = document.getElementById('app-chip-wrong');
+const chipSkipped   = document.getElementById('app-chip-skipped');
+const chipPct       = document.getElementById('app-chip-pct');
+const sectionSelect = document.getElementById('app-section-select');
+
+// ══════════════════════════════════════
+//  RENDER
+// ══════════════════════════════════════
+function getVisibleQuestions() {
+  const f = state.currentFilter;
+  if (f === 'all') return allQuestions;
+  return allQuestions.filter(q => q.section === f);
+}
+
+function renderAll() {
+  mainEl.innerHTML = '';
+  mainEl.appendChild(emptyEl);
+  const questions = getVisibleQuestions();
+
+  if (questions.length === 0) {
+    emptyEl.style.display = 'block';
+    return;
+  }
+  emptyEl.style.display = 'none';
+
+  const sections = { tf: [], mc: [], essay: [] };
+  questions.forEach(q => sections[q.section].push(q));
+
+  const sectionMeta = [
+    { key: 'tf',    label: 'أسئلة صح / خطأ',          icon: '✅' },
+    { key: 'mc',    label: 'أسئلة الاختيار المتعدد',   icon: '🔘' },
+    { key: 'essay', label: 'الأسئلة المقالية',          icon: '📝' }
+  ];
+
+  const frag = document.createDocumentFragment();
+
+  sectionMeta.forEach(({ key, label, icon }) => {
+    const list = sections[key];
+    if (!list.length) return;
+    const lbl = document.createElement('div');
+    lbl.className = 'site-section-label';
+    lbl.textContent = `${icon} ${label} (${list.length} سؤال)`;
+    frag.appendChild(lbl);
+    list.forEach((q, i) => frag.appendChild(buildCard(q, i)));
+  });
+
+  mainEl.appendChild(frag);
+}
+
+function buildCard(q, localIdx) {
+  const card = document.createElement('div');
+  card.className = 'site-q-card';
+  card.id = 'card_' + q.id;
+
+  const numDiv = document.createElement('div');
+  numDiv.className = 'site-q-num';
+  numDiv.textContent = `سؤال ${localIdx + 1} · ${q.type === 'true_false' ? 'صح/خطأ' : q.type === 'multiple_choice' ? 'اختيار متعدد' : 'مقالي'}`;
+  card.appendChild(numDiv);
+
+  const textDiv = document.createElement('div');
+  textDiv.className = 'site-q-text';
+  textDiv.textContent = q.question;
+  card.appendChild(textDiv);
+
+  if (q.type === 'essay') {
+    const toggleBtn = document.createElement('button');
+    toggleBtn.className = 'site-essay-toggle';
+    toggleBtn.textContent = '▼ إظهار الإجابة النموذجية';
+    const ansDiv = document.createElement('div');
+    ansDiv.className = 'site-essay-answer';
+    ansDiv.textContent = q.answer;
+    toggleBtn.onclick = () => {
+      const open = ansDiv.classList.toggle('visible');
+      toggleBtn.textContent = open ? '▲ إخفاء الإجابة' : '▼ إظهار الإجابة النموذجية';
+    };
+    if (state.showAll) {
+      ansDiv.classList.add('visible');
+      toggleBtn.textContent = '▲ إخفاء الإجابة';
+    }
+    card.appendChild(toggleBtn);
+    card.appendChild(ansDiv);
+    return card;
+  }
+
+  const optsList = document.createElement('div');
+  optsList.className = 'site-options-list';
+  const answered  = state.answers.hasOwnProperty(q.id);
+  const chosenIdx = state.answers[q.id];
+  const reveal    = state.showAll || answered;
+
+  q.options.forEach((optText, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'site-opt-btn';
+    btn.textContent = optText;
+    btn.dataset.qid = q.id;
+    btn.dataset.idx = i;
+    if (reveal) {
+      btn.disabled = true;
+      if (i === q.correct_index) btn.classList.add('correct');
+      else if (answered && i === chosenIdx) btn.classList.add('wrong');
+    } else {
+      btn.onclick = handleAnswer;
+    }
+    optsList.appendChild(btn);
+  });
+  card.appendChild(optsList);
+
+  if (answered) {
+    card.classList.add(chosenIdx === q.correct_index ? 'answered-correct' : 'answered-wrong');
+  }
+
+  const expDiv = document.createElement('div');
+  expDiv.className = 'site-explanation';
+  expDiv.id = 'exp_' + q.id;
+  card.appendChild(expDiv);
+
+  if (reveal) showExplanation(q, chosenIdx, expDiv);
+  return card;
+}
+
+function showExplanation(q, chosenIdx, expDiv) {
+  expDiv.classList.add('visible');
+  if (state.showAll && !state.answers.hasOwnProperty(q.id)) {
+    const correctExp = q.explanations[q.correct_index];
+    expDiv.innerHTML = `<strong>✔ الإجابة الصحيحة:</strong> ${q.options[q.correct_index]}<br>${correctExp ? '<br>' + correctExp : ''}`;
+  } else {
+    const isCorrect = chosenIdx === q.correct_index;
+    if (isCorrect) {
+      expDiv.innerHTML = `<strong>✔ إجابة صحيحة!</strong><br>${q.explanations[chosenIdx] || ''}`;
+    } else {
+      const wrongExp   = q.explanations[chosenIdx] || '';
+      const correctExp = q.explanations[q.correct_index] || '';
+      expDiv.innerHTML = `<strong>✘ إجابة خاطئة.</strong><br>${wrongExp ? wrongExp + '<br><br>' : ''}<strong>✔ الإجابة الصحيحة:</strong> ${q.options[q.correct_index]}<br>${correctExp}`;
+    }
+  }
+}
+
+// ══════════════════════════════════════
+//  HANDLE ANSWER
+// ══════════════════════════════════════
+function handleAnswer(e) {
+  const btn  = e.currentTarget;
+  const qid  = btn.dataset.qid;
+  const idx  = parseInt(btn.dataset.idx);
+  if (state.answers.hasOwnProperty(qid)) return;
+  state.answers[qid] = idx;
+  const q    = allQuestions.find(q => q.id === qid);
+  const card = document.getElementById('card_' + qid);
+  card.querySelectorAll('.site-opt-btn').forEach((b, i) => {
+    b.disabled = true;
+    b.onclick  = null;
+    if (i === q.correct_index) b.classList.add('correct');
+    else if (i === idx)        b.classList.add('wrong');
+  });
+  card.classList.add(idx === q.correct_index ? 'answered-correct' : 'answered-wrong');
+  const expDiv = document.getElementById('exp_' + qid);
+  showExplanation(q, idx, expDiv);
+}
+
+// ══════════════════════════════════════
+//  SHOW / HIDE SOLUTIONS
+// ══════════════════════════════════════
+btnSolutions.addEventListener('click', () => {
+  state.showAll = !state.showAll;
+  btnSolutions.textContent = state.showAll ? '🙈 إخفاء الحلول' : '👁 إظهار الحلول';
+  renderAll();
+});
+
+// ══════════════════════════════════════
+//  TIMER
+// ══════════════════════════════════════
+function formatTime(secs) {
+  const m = Math.floor(secs / 60).toString().padStart(2, '0');
+  const s = (secs % 60).toString().padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+btnStart.addEventListener('click', () => {
+  if (state.timerRunning) return;
+  const mins = parseInt(timerInput.value) || 30;
+  state.timerSeconds = mins * 60;
+  timerDisplay.textContent = formatTime(state.timerSeconds);
+  timerDisplay.classList.remove('warn');
+  state.timerRunning = true;
+  btnStart.style.display = 'none';
+  btnReset.style.display = '';
+  timerInput.disabled = true;
+  state.timerInterval = setInterval(() => {
+    state.timerSeconds--;
+    timerDisplay.textContent = formatTime(state.timerSeconds);
+    if (state.timerSeconds <= 60) timerDisplay.classList.add('warn');
+    if (state.timerSeconds <= 0) {
+      clearInterval(state.timerInterval);
+      state.timerRunning = false;
+      timerDisplay.textContent = '⏰ انتهى!';
+      showResults();
+    }
+  }, 1000);
+});
+
+btnReset.addEventListener('click', () => {
+  clearInterval(state.timerInterval);
+  state.timerRunning = false;
+  state.timerSeconds = 0;
+  timerDisplay.textContent = '00:00';
+  timerDisplay.classList.remove('warn');
+  btnStart.style.display = '';
+  btnReset.style.display = 'none';
+  timerInput.disabled = false;
+  state.answers  = {};
+  state.showAll  = false;
+  btnSolutions.textContent = '👁 إظهار الحلول';
+  scoreBar.classList.remove('visible');
+  renderAll();
+});
+
+// ══════════════════════════════════════
+//  RESULTS
+// ══════════════════════════════════════
+function showResults() {
+  const gradable = allQuestions.filter(q => q.type !== 'essay');
+  let correct = 0, wrong = 0, skipped = 0;
+  gradable.forEach(q => {
+    if (!state.answers.hasOwnProperty(q.id)) { skipped++; return; }
+    if (state.answers[q.id] === q.correct_index) correct++;
+    else wrong++;
+  });
+  const total = gradable.length;
+  const pct   = total ? Math.round((correct / total) * 100) : 0;
+  chipCorrect.textContent = `✔ صحيح: ${correct}`;
+  chipWrong.textContent   = `✘ خطأ: ${wrong}`;
+  chipSkipped.textContent = `– لم تُجَب: ${skipped}`;
+  chipPct.textContent     = `النسبة: ${pct}%`;
+  scoreBar.classList.add('visible');
+  scoreBar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+btnResults.addEventListener('click', showResults);
+
+// ══════════════════════════════════════
+//  DARK / LIGHT TOGGLE
+// ══════════════════════════════════════
+btnDark.addEventListener('click', () => {
+  document.body.classList.toggle('light-mode');
+  btnDark.textContent = document.body.classList.contains('light-mode') ? '🌙' : '☀️';
+});
+
+// ══════════════════════════════════════
+//  SECTION FILTER
+// ══════════════════════════════════════
+sectionSelect.addEventListener('change', () => {
+  state.currentFilter = sectionSelect.value;
+  renderAll();
+});
+
+// ══════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════
+timerDisplay.textContent = formatTime(parseInt(timerInput.value || 30) * 60);
+timerInput.addEventListener('input', () => {
+  if (!state.timerRunning) timerDisplay.textContent = formatTime(parseInt(timerInput.value || 0) * 60);
+});
+
+renderAll();
+</script>
+
+</body>
+</html>
