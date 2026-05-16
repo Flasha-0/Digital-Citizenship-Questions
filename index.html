@@ -390,6 +390,50 @@
       .q-card { padding: 14px 14px; }
       #course-title { font-size: 1rem; }
     }
+
+    /* ── FAB FIXES ── */
+    #fl-fab-root {
+      position: fixed !important;
+      bottom: 24px !important;
+      right: 24px !important;
+      z-index: 9999 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: flex-end !important;
+      gap: 16px !important;
+    }
+
+    #fl-fab-menu {
+      position: absolute !important;
+      bottom: 80px !important;
+      right: 0 !important;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(20px) scale(0.9);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+      pointer-events: none;
+    }
+
+    #fl-fab-menu.fl-menu--open {
+      opacity: 1 !important;
+      visibility: visible !important;
+      transform: translateY(0) scale(1) !important;
+      pointer-events: auto !important;
+    }
+
+    /* FAB Icon Toggle */
+    #fl-fab-btn .fl-fab-ico--close {
+      opacity: 0;
+      transform: rotate(-90deg) scale(0.5);
+    }
+    #fl-fab-btn[aria-expanded="true"] .fl-fab-ico--close {
+      opacity: 1 !important;
+      transform: rotate(0) scale(1) !important;
+    }
+    #fl-fab-btn[aria-expanded="true"] .fl-fab-ico--brand {
+      opacity: 0 !important;
+      transform: scale(0.5) !important;
+    }
   </style>
 </head>
 <body>
@@ -1022,25 +1066,35 @@ const fabBtn = document.getElementById('fl-fab-btn');
 const fabMenu = document.getElementById('fl-fab-menu');
 
 if (fabBtn && fabMenu) {
-  fabBtn.addEventListener('click', () => {
-    const isOpen = fabMenu.getAttribute('aria-hidden') === 'false';
-    fabMenu.setAttribute('aria-hidden', isOpen ? 'true' : 'false');
-    fabBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+  const toggleMenu = (forceClose = false) => {
+    const isOpen = forceClose ? true : fabMenu.classList.contains('fl-menu--open');
+    if (isOpen || forceClose) {
+      fabMenu.classList.remove('fl-menu--open');
+      fabBtn.setAttribute('aria-expanded', 'false');
+      fabMenu.setAttribute('aria-hidden', 'true');
+    } else {
+      fabMenu.classList.add('fl-menu--open');
+      fabBtn.setAttribute('aria-expanded', 'true');
+      fabMenu.setAttribute('aria-hidden', 'false');
+    }
+  };
+
+  fabBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleMenu();
   });
 
   // إغلاق القائمة عند الضغط على أي رابط
   fabMenu.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', () => {
-      fabMenu.setAttribute('aria-hidden', 'true');
-      fabBtn.setAttribute('aria-expanded', 'false');
-    });
+    link.addEventListener('click', () => toggleMenu(true));
   });
 
   // إغلاق عند الضغط خارج القائمة
   document.addEventListener('click', (e) => {
-    if (!fabBtn.contains(e.target) && !fabMenu.contains(e.target)) {
-      fabMenu.setAttribute('aria-hidden', 'true');
-      fabBtn.setAttribute('aria-expanded', 'false');
+    if (fabMenu.classList.contains('fl-menu--open')) {
+      if (!fabBtn.contains(e.target) && !fabMenu.contains(e.target)) {
+        toggleMenu(true);
+      }
     }
   });
 }
