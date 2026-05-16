@@ -434,6 +434,78 @@
       opacity: 0 !important;
       transform: scale(0.5) !important;
     }
+
+    /* ── LIGHT MODE OVERRIDES ── */
+    [data-fl-theme="light"] {
+      --bg:            #f9fafb;
+      --surface:       rgba(0,0,0,.04);
+      --surface2:      rgba(0,0,0,.02);
+      --surface-solid: #ffffff;
+      --border:        rgba(0,0,0,.08);
+      --border-hover:  rgba(168,85,247,.3);
+      --text:          #111827;
+      --text-muted:    #6b7280;
+      --accent-glow:   rgba(168,85,247,.08);
+      --shadow:        0 10px 15px -3px rgba(0,0,0,0.1);
+      --glass:         blur(10px);
+    }
+
+    [data-fl-theme="light"] body {
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.02'/%3E%3C/svg%3E");
+    }
+
+    [data-fl-theme="light"] body::before {
+      background:
+        radial-gradient(ellipse 600px 400px at 15% 20%, rgba(168,85,247,.03) 0%, transparent 70%),
+        radial-gradient(ellipse 500px 350px at 85% 70%, rgba(6,182,212,.02) 0%, transparent 70%);
+    }
+
+    [data-fl-theme="light"] #site-header {
+      background: rgba(255,255,255,.8);
+      border-bottom-color: rgba(0,0,0,.05);
+    }
+
+    [data-fl-theme="light"] .site-btn-outline {
+      background: #ffffff;
+      color: #374151;
+    }
+
+    [data-fl-theme="light"] .q-card {
+      background: #ffffff;
+      border-color: rgba(0,0,0,.06);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    [data-fl-theme="light"] .opt-btn {
+      background: #fdfdfd;
+      border-color: #f1f1f1;
+      color: #374151;
+    }
+    [data-fl-theme="light"] .opt-btn:hover:not(:disabled) {
+      background: #f9f5ff;
+    }
+
+    .fl-panel-theme-toggle {
+      background: transparent;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      cursor: pointer;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .fl-panel-theme-toggle:hover {
+      background: var(--surface);
+      color: var(--accent);
+    }
+    .fl-panel-theme-toggle svg {
+      width: 20px;
+      height: 20px;
+    }
   </style>
 </head>
 <body>
@@ -509,11 +581,11 @@
           <span class="fl-panel-tagline">Connect with me</span>
         </div>
       </div>
-      <div class="fl-panel-dots" aria-hidden="true">
-        <span></span><span></span><span></span>
-        <span></span><span></span><span></span>
-        <span></span><span></span><span></span>
-      </div>
+      <button id="fl-theme-toggle" class="fl-panel-theme-toggle" type="button" aria-label="Toggle Theme">
+        <svg viewBox="0 0 20 20" fill="currentColor">
+          <path d="M17.293 13.293A8 8 0 0 1 6.707 2.707a8.001 8.001 0 1 0 10.586 10.586z"/>
+        </svg>
+      </button>
     </div>
     <div class="fl-panel-divider" aria-hidden="true"></div>
     <ul class="fl-link-list" role="none">
